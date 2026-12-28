@@ -22,7 +22,8 @@
     "README.fr.md",
     "MANUEL.md",
     "MANUAL.md",
-    "docs"
+    "docs",
+    "racines_tls.crt"
   ],
   "requirements": "requirements.txt",
   "pip": [],
@@ -45,5 +46,6 @@
   "categories_linux": "Education;Science;Astronomy;Physics;",
   "icone_icns": "programme/logo.icns",
   "cle_publique_maj": "kHjUuLfq9BPw5+cmaBXwqFGMR4J9Jq5r0wBQLybZN0s=",
-  "release_unique": true
+  "release_unique": true,
+  "racines_tls": "racines_tls.crt"
 }

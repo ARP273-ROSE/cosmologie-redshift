@@ -79,6 +79,21 @@ def is_newer(remote: str, local: str = __version__) -> bool:
     return _parse(remote) > _parse(local)
 
 
+def _open(req, timeout: float):
+    """Cascade de certificats du kit (reporting.ouvrir_url : magasin du système
+    sans ses certificats périmés, puis racines livrées), jamais sans vérification."""
+    import sys
+    from pathlib import Path as _Path
+    root = str(_Path(__file__).resolve().parent.parent)
+    if root not in sys.path:
+        sys.path.append(root)
+    try:
+        from reporting import ouvrir_url
+    except ImportError:
+        return urllib.request.urlopen(req, timeout=timeout)
+    return ouvrir_url(req, timeout=timeout)
+
+
 def latest_version(timeout: float = _TIMEOUT) -> str | None:
     """Dernier tag publié, ou None si indisponible (hors ligne, quota, etc.)."""
     if not check_enabled():
@@ -89,7 +104,7 @@ def latest_version(timeout: float = _TIMEOUT) -> str | None:
                  "User-Agent": f"cosmologie-redshift/{__version__}"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _open(req, timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         return (data.get("tag_name") or "").lstrip("vV") or None
     except Exception:                      # réseau, DNS, quota, JSON… : sans bruit

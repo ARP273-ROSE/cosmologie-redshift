@@ -406,6 +406,8 @@ STRINGS: dict[str, dict[str, str]] = {
     "update_title":   "Mises à jour",
     "update_checking": "Vérification en cours…",
     "update_current": "Version {local} — c'est la plus récente.",
+    "update_unverified": ("Impossible de vérifier s'il existe une version plus récente que la {local}.\n\n"
+                          "Vérifiez votre connexion, ou ouvrez la page de téléchargement."),
     "update_available": ("Version {remote} disponible (vous utilisez la {local}).\n\n"
                          "Téléchargement : {url}"),
     "update_offline": ("Impossible de contacter GitHub.\n"
@@ -696,6 +698,8 @@ STRINGS: dict[str, dict[str, str]] = {
     "update_title":   "Updates",
     "update_checking": "Checking…",
     "update_current": "Version {local} — this is the latest one.",
+    "update_unverified": ("Could not check for a version newer than {local}.\n\n"
+                          "Check your connection, or open the download page."),
     "update_available": ("Version {remote} is available (this is {local}).\n\n"
                          "Download: {url}"),
     "update_offline": ("GitHub could not be reached.\n"

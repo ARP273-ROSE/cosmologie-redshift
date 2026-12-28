@@ -893,8 +893,10 @@ class MainWindow(QMainWindow):
             try:
                 import updater
                 info = updater.check(__version__)
-            except Exception:                 # ne jamais faire tomber l'app
-                info = None
+                if not info and updater.DERNIERE_ERREUR:
+                    info = {"erreur": updater.DERNIERE_ERREUR}
+            except Exception as e:            # ne jamais faire tomber l'app
+                info = {"erreur": str(e) or type(e).__name__}
             self._update_result.emit(info, manual)
 
         import threading
@@ -902,8 +904,24 @@ class MainWindow(QMainWindow):
                                                name="cosmo-maj")
         self._update_thread.start()
 
+    def _maj_non_verifiee(self, erreur: str) -> None:
+        """« Impossible de vérifier » n'est pas « à jour » (réseau coupé,
+        certificat refusé…) : le dire, et donner la page de téléchargement."""
+        box = QMessageBox(QMessageBox.Icon.Warning, t("update_title"),
+                          t("update_unverified", local=__version__), parent=self)
+        box.setDetailedText(erreur)
+        page = box.addButton(t("update_open_page"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(t("update_later"), QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if box.clickedButton() is page:
+            QDesktopServices.openUrl(QUrl(RELEASES_URL + "/latest"))
+
     def _on_update_checked(self, info, manual: bool):
         self._update_thread = None
+        if info and "erreur" in info:
+            if manual:
+                self._maj_non_verifiee(info["erreur"])
+            return
         if not info:
             if manual:
                 QMessageBox.information(self, t("update_title"),
